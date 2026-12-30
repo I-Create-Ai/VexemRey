@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>VexemRey</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f6f8f7;
+    --surface-hover: #ebf2ef;
+    --line: #e2e8e5;
+    --ink: #0f1714;
+    --muted: #61706a;
+    --accent-1: #10b981;
+    --accent-2: #0ea5e9;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+  }
+
+  .app {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(8px);
+    animation: appEnter 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes appEnter {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    flex-shrink: 0;
+    background: #ffffff;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s ease;
+  }
+
+  .app.chatting .top {
+    border-bottom-color: var(--line);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #070b16;
+  }
+
+  .avatar svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .mark {
+    width: 36px;
+    height: 36px;
+    box-shadow: 0 6px 18px rgba(14, 165, 233, 0.22);
+  }
+
+  .title { font-size: 15px; font-weight: 700; }
+  .subtitle { font-size: 12px; color: var(--muted); }
+
+  .reset-btn {
+    border: 1px solid var(--line);
+    background: #ffffff;
+    color: var(--muted);
+    border-radius: 10px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.18s ease;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .app.chatting .reset-btn {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .reset-btn:hover {
+    color: var(--ink);
+    background: var(--surface);
+  }
+
+  .stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 20px;
+    gap: 12px;
+    scrollbar-width: thin;
+    scrollbar-color: #c3ccc8 transparent;
+  }
+
+  .stage::-webkit-scrollbar { width: 8px; }
+  .stage::-webkit-scrollbar-track { background: transparent; }
+  .stage::-webkit-scrollbar-thumb {
+    background: #c3ccc8;
+    border-radius: 8px;
+    border: 2px solid #ffffff;
+  }
+  .stage::-webkit-scrollbar-thumb:hover { background: #a9b3ae; }
+
+  .hero {
+    margin: auto;
+    width: min(680px, 100%);
+    text-align: center;
+    padding: 16px 10px;
+    transition: opacity 0.2s ease;
+  }
+
+  .hero-logo {
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 22px;
+    border-radius: 26px;
+    box-shadow: 0 20px 48px rgba(14, 165, 233, 0.28);
+    animation: logoFloat 4s ease-in-out infinite;
+  }
+
+  @keyframes logoFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+
+  .hero h1 {
+    font-size: clamp(22px, 4vw, 30px);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .hero p {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 22px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .chip {
+    border: 1px solid var(--line);
+    background: #ffffff;
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.18s ease;
+  }
+
+  .chip:hover {
+    background: var(--surface);
+    border-color: #cfd8d4;
+    transform: translateY(-1px);
+  }
+
+  .msg {
+    max-width: 82%;
+    padding: 12px 16px;
+    border-radius: 18px;
+    font-size: 14.5px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+    animation: msgIn 0.25s ease-out;
+    flex-shrink: 0;
+  }
+
+  @keyframes msgIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg.user {
+    align-self: flex-end;
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+    color: #ffffff;
+    font-weight: 500;
+    border-bottom-right-radius: 6px;
+    box-shadow: 0 8px 20px rgba(14, 165, 233, 0.14);
+  }
+
+  .msg.bot {
+    align-self: flex-start;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    border-bottom-left-radius: 6px;
+    white-space: normal;
+    position: relative;
+    overflow: hidden;
+    max-height: 420px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #c3ccc8 transparent;
+  }
+
+  .msg.bot::-webkit-scrollbar { width: 8px; }
+  .msg.bot::-webkit-scrollbar-track { background: transparent; }
+  .msg.bot::-webkit-scrollbar-thumb {
+    background: #c3ccc8;
+    border-radius: 8px;
+    border: 2px solid var(--surface);
+  }
+  .msg.bot::-webkit-scrollbar-thumb:hover { background: #a9b3ae; }
+
+  .think-box {
+    margin-bottom: 8px;
+  }
+
+  .think-toggle {
+    background: transparent;
+    border: none;
+    padding: 6px 10px;
+    margin: -6px -10px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 0.18s ease;
+  }
+
+  .think-toggle:hover { color: var(--ink); }
+  .think-toggle:focus-visible { outline: 2px solid var(--accent-1); outline-offset: 2px; border-radius: 4px; }
+
+  .think-box.is-thinking .think-label {
+    background: linear-gradient(90deg, #61706a 0%, #c8d2ce 42%, #ffffff 50%, #c8d2ce 58%, #61706a 100%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: thinkShimmer 1.5s linear infinite;
+  }
+
+  @keyframes thinkShimmer {
+    from { background-position: -183.33% 0; }
+    to { background-position: 0% 0; }
+  }
+
+  .think-body {
+    display: none;
+    margin-top: 6px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 12.5px;
+    color: #52605a;
+    background: #eef2f0;
+    border-left: 3px solid #10b981;
+    padding: 8px 10px;
+    border-radius: 8px;
+    max-height: 220px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #c3ccc8 transparent;
+  }
+
+  .think-body::-webkit-scrollbar { width: 8px; }
+  .think-body::-webkit-scrollbar-track { background: transparent; }
+  .think-body::-webkit-scrollbar-thumb {
+    background: #c3ccc8;
+    border-radius: 8px;
+    border: 2px solid #eef2f0;
+  }
+
+  .think-box.is-open .think-body { display: block; }
+
+  .msg-text { white-space: pre-wrap; }
+
+  .code-frame {
+    margin: 8px 0;
+    border: 1px solid #cfd6d3;
+    border-radius: 12px;
+    background: #eaeeec;
+    overflow: hidden;
+  }
+
+  .code-frame:first-child { margin-top: 0; }
+  .code-frame:last-child { margin-bottom: 0; }
+
+  .code-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 10px;
+    background: #dfe5e2;
+    border-bottom: 1px solid #cfd6d3;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #4b5853;
+  }
+
+  .code-copy-btn {
+    border: 1px solid #c3ccc8;
+    background: #f5f7f6;
+    color: #26312d;
+    border-radius: 7px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .code-copy-btn:hover { background: #ffffff; }
+
+  .file-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 240px;
+    max-width: 100%;
+    margin: 8px 0;
+    padding: 10px 14px;
+    background: #eef1f0;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: background 0.15s ease;
+  }
+
+  .file-card:first-child { margin-top: 0; }
+  .file-card:last-child { margin-bottom: 0; }
+  .file-card:hover { background: #e6eae8; }
+
+  .file-card-icon {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #f8faf9;
+    border: 1px solid var(--line);
+    color: #5b6660;
+  }
+
+  .file-card-meta {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    text-align: left;
+  }
+
+  .file-card-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink, #1f2933);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 280px;
+  }
+
+  .file-card-sub {
+    font-size: 12px;
+    color: var(--muted, #6b766f);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .file-card-dl {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid #c3ccc8;
+    border-radius: 50%;
+    background: #f5f7f6;
+    color: #26312d;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .file-card-dl:hover { background: #ffffff; }
+
+  .file-card pre, .file-card code { display: none; }
+
+  .code-frame pre {
+    margin: 0;
+    padding: 10px 12px;
+    overflow-x: auto;
+    font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.48;
+    color: #131c18;
+    white-space: pre;
+    word-break: normal;
+    tab-size: 4;
+  }
+
+  .inline-code {
+    padding: 1px 5px;
+    border: 1px solid #cfd6d3;
+    border-radius: 5px;
+    background: #e6ebea;
+    font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    font-size: 0.9em;
+    color: #131c18;
+  }
+
+  .dots { display: inline-flex; gap: 5px; padding: 3px 2px; }
+  .dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-1);
+    animation: bounce 1.1s infinite ease-in-out;
+  }
+  .dots span:nth-child(2) { animation-delay: 0.15s; }
+  .dots span:nth-child(3) { animation-delay: 0.3s; }
+
+  @keyframes bounce {
+    0%, 80%, 100% { transform: translateY(0); opacity: 0.35; }
+    40% { transform: translateY(-4px); opacity: 1; }
+  }
+
+  .composer-wrap {
+    padding: 0 16px 16px;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+  }
+
+  .bar {
+    width: 100%;
+    max-width: 720px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 8px 8px 18px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: #ffffff;
+    box-shadow: 0 8px 28px rgba(15, 23, 20, 0.06);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .bar:focus-within {
+    border-color: var(--accent-1);
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12), 0 8px 28px rgba(15, 23, 20, 0.06);
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font-size: 15px;
+    padding: 9px 0;
+    outline: none;
+    font-family: inherit;
+  }
+
+  input::placeholder { color: #8c9a94; }
+
+  #formatSelect {
+    flex-shrink: 0;
+    max-width: 128px;
+    padding: 7px 10px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.18s ease, background 0.18s ease;
+  }
+
+  #formatSelect:focus {
+    border-color: var(--accent-1);
+  }
+
+  .send {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+    box-shadow: 0 6px 16px rgba(16, 185, 129, 0.22);
+  }
+
+  .send:hover:not(:disabled) { transform: scale(1.04); }
+  .send:disabled { opacity: 0.5; cursor: wait; }
+
+  .token-info {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px dashed #d3dbd7;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+    white-space: normal;
+  }
+
+  .token-help {
+    display: inline-grid;
+    place-items: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    border: 1px solid #c3ccc8;
+    background: #ffffff;
+    color: #4b5853;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: help;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .token-help::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 8px);
+    transform: translateX(-50%) translateY(4px);
+    width: 210px;
+    padding: 7px 9px;
+    border-radius: 9px;
+    background: #0f1714;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.35;
+    text-align: left;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: 0.16s ease;
+    z-index: 10;
+  }
+
+  .token-help:hover::after,
+  .token-help:focus-visible::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .token-help:hover { background: var(--surface); }
+
+  @media (max-width: 600px) {
+    .msg {
+      max-width: 94%;
+    }
+    .msg.bot {
+      max-height: none;
+      overflow-y: visible;
+    }
+    .composer-wrap {
+      padding: 0 10px 10px;
+    }
+    .bar {
+      border-radius: 18px;
+      padding-left: 14px;
+    }
+    #formatSelect {
+      max-width: 96px;
+      font-size: 12px;
+    }
+  }
+</style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="vx-hex" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#8b6cf6"/>
+        <stop offset="0.5" stop-color="#3b82f6"/>
+        <stop offset="1" stop-color="#22e3c3"/>
+      </linearGradient>
+      <linearGradient id="vx-star" x1="0.5" y1="0" x2="0.5" y2="1">
+        <stop offset="0" stop-color="#a78bfa"/>
+        <stop offset="1" stop-color="#38bdf8"/>
+      </linearGradient>
+      <radialGradient id="vx-glow" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stop-color="#22d3ee" stop-opacity="0.28"/>
+        <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+      </radialGradient>
+      <filter id="vx-soft" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="2.6" result="b"/>
+        <feMerge>
+          <feMergeNode in="b"/>
+          <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+      </filter>
+
+      <symbol id="vx-logo" viewBox="0 0 512 512">
+        <rect width="512" height="512" rx="96" fill="#070b16"/>
+        <circle cx="256" cy="256" r="200" fill="url(#vx-glow)"/>
+
+        <circle cx="256" cy="256" r="186" fill="none" stroke="#1b3b53" stroke-width="2" stroke-dasharray="11 12" opacity="0.9"/>
+        <circle cx="256" cy="256" r="158" fill="none" stroke="#1e6f86" stroke-width="2" opacity="0.65"/>
+        <circle cx="256" cy="256" r="110" fill="none" stroke="#1b3b53" stroke-width="2" opacity="0.55"/>
+
+        <g filter="url(#vx-soft)">
+          <path d="M256 118 L376 188 L376 324 L256 394 L136 324 L136 188 Z"
+                fill="none" stroke="url(#vx-hex)" stroke-width="16"
+                stroke-linejoin="round" stroke-linecap="round"/>
+        </g>
+
+        <path d="M256 154 L256 358 M180 235 L332 277 M332 235 L180 277"
+              fill="none" stroke="url(#vx-hex)" stroke-width="5" opacity="0.55" stroke-linecap="round"/>
+
+        <g filter="url(#vx-soft)">
+          <path d="M256 160 L286 226 L352 256 L286 286 L256 352 L226 286 L160 256 L226 226 Z"
+                fill="url(#vx-star)" opacity="0.95"/>
+        </g>
+        <circle cx="256" cy="256" r="20" fill="#ffffff"/>
+
+        <g fill="#2ee6c6">
+          <circle cx="256" cy="70" r="12"/>
+          <circle cx="401" cy="127" r="12"/>
+          <circle cx="442" cy="256" r="12"/>
+          <circle cx="401" cy="385" r="12"/>
+          <circle cx="256" cy="442" r="12"/>
+          <circle cx="111" cy="385" r="12"/>
+          <circle cx="70" cy="256" r="12"/>
+          <circle cx="111" cy="127" r="12"/>
+        </g>
+        <g fill="none" stroke="#2ee6c6" stroke-width="6" stroke-linecap="round" opacity="0.8">
+          <path d="M256 118 L256 82"/>
+          <path d="M376 188 L401 142"/>
+          <path d="M376 324 L401 370"/>
+          <path d="M256 394 L256 430"/>
+          <path d="M136 324 L111 370"/>
+          <path d="M136 188 L111 142"/>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <main class="app" id="app">
+    <header class="top">
+      <div class="brand">
+        <div class="avatar mark">
+          <svg viewBox="0 0 512 512"><use href="#vx-logo"></use></svg>
+        </div>
+        <div>
+          <div class="title">VexemRey</div>
+          <div class="subtitle">Универсальный ИИ-помощник</div>
+        </div>
+      </div>
+      <button class="reset-btn" id="clear" type="button">Новый чат</button>
+    </header>
+
+    <section class="stage" id="stage">
+      <div class="hero" id="hero">
+        <div class="avatar hero-logo">
+          <svg viewBox="0 0 512 512"><use href="#vx-logo"></use></svg>
+        </div>
+        <h1>Чем могу быть полезен?</h1>
+        <p>Задайте вопрос или выберите готовую подсказку ниже</p>
+        <div class="chips">
+          <button class="chip" type="button" data-q="Объясни простыми словами, как работает интернет">Объясни тему</button>
+          <button class="chip" type="button" data-q="Помоги написать короткое и вежливое заявление">Написать текст</button>
+          <button class="chip" type="button" data-q="Напиши функцию сортировки списка на Python">Написать код</button>
+          <button class="chip" type="button" data-q="Разбери задачу по шагам и проверь решение">Решить задачу</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="composer-wrap">
+      <div class="bar">
+        <select id="formatSelect" aria-label="Формат файла">
+          <option value="">Текст</option>
+          <optgroup label="Документы">
+            <option value=".txt">.txt</option>
+            <option value=".md">.md</option>
+            <option value=".log">.log</option>
+            <option value=".ini">.ini</option>
+            <option value=".env">.env</option>
+          </optgroup>
+          <optgroup label="Таблицы">
+            <option value=".csv">.csv</option>
+            <option value=".tsv">.tsv</option>
+          </optgroup>
+          <optgroup label="Веб и SVG">
+            <option value=".html">.html</option>
+            <option value=".css">.css</option>
+            <option value=".js">.js</option>
+            <option value=".ts">.ts</option>
+            <option value=".svg">.svg</option>
+          </optgroup>
+          <optgroup label="Данные и конфиги">
+            <option value=".json">.json</option>
+            <option value=".xml">.xml</option>
+            <option value=".yml">.yml</option>
+            <option value=".yaml">.yaml</option>
+            <option value=".toml">.toml</option>
+            <option value=".sql">.sql</option>
+          </optgroup>
+          <optgroup label="Скрипты и код">
+            <option value=".py">.py</option>
+            <option value=".ps1">.ps1</option>
+            <option value=".bat">.bat</option>
+            <option value=".cmd">.cmd</option>
+            <option value=".sh">.sh</option>
+            <option value=".java">.java</option>
+            <option value=".kt">.kt</option>
+            <option value=".cs">.cs</option>
+            <option value=".cpp">.cpp</option>
+            <option value=".c">.c</option>
+            <option value=".go">.go</option>
+            <option value=".rs">.rs</option>
+            <option value=".php">.php</option>
+            <option value=".lua">.lua</option>
+          </optgroup>
+          <optgroup label="Изображения">
+            <option value="__img__">Фото</option>
+          </optgroup>
+        </select>
+        <input id="inp" type="text" placeholder="Сообщение для VexemRey...">
+        <button class="send" id="btn" type="button" aria-label="Отправить">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"></path>
+            <path d="M12 5l7 7-7 7"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </main>
+
+<script>
+(function () {
+  "use strict";
+
+  const API_HOST = ["ai", "microreyru", "cloud-ip", "cc"].join(".");
+  // Адрес API: если страница открыта с того же хоста, что и API (интерфейс
+  // обслуживает тот же сервер), запрос идёт на текущий origin — тот же протокол
+  // и порт, без CORS и Mixed Content. Иначе — домен API с протоколом страницы:
+  // https-страница запрашивает https, http-страница — http (без Mixed Content).
+  const pageProto = (window.location.protocol === "http:" || window.location.protocol === "https:")
+    ? window.location.protocol
+    : "https:";
+  const API_URL = (window.location.hostname === API_HOST)
+    ? window.location.origin + "/chat"
+    : pageProto + "//" + API_HOST + ":6767/chat";
+
+  const LT = String.fromCharCode(60);
+  const GT = String.fromCharCode(62);
+  const THINK_OPEN = (LT + "think" + GT).toLowerCase();
+  const THINK_CLOSE = (LT + "/" + "think" + GT).toLowerCase();
+
+  const app = document.getElementById("app");
+  const stage = document.getElementById("stage");
+  const hero = document.getElementById("hero");
+  const inp = document.getElementById("inp");
+  const btn = document.getElementById("btn");
+  const clearBtn = document.getElementById("clear");
+
+  let requestId = 0;
+
+  // Состояние текущего ответа (для перерендера и переключения блока мыслей)
+  let currentRaw = "";
+  let currentReasoning = "";
+  let currentTokens = null;
+  let currentDone = false;
+  let currentPending = null;
+  // Текущее сгенерированное изображение (data:image/...) для показа и скачивания
+  let currentImage = "";
+  let thinkOpenState = false;
+
+  // Живые ссылки на каркас текущего сообщения (создаётся один раз)
+  let currentThinkBox = null;
+  let currentThinkLabel = null;
+  let currentThinkBody = null;
+  let currentContentEl = null;
+  let currentTokenLabel = null;
+  let currentTimelabel = null;
+  let currentStartedAt = null;
+  let currentElapsedMs = null;
+  let lastVisibleRendered = null;
+  let lastDoneRendered = null;
+  let lastTokensRendered = null;
+  // Состояние инкрементального рендера контента (сбрасывается на новом сообщении)
+  let contentState = null;
+
+  // Определение мобильного устройства: на телефонах запрашиваем не-стримовый
+  // ответ (stream: false), чтобы гарантированно получить полный текст одним
+  // куском, даже если поток в мобильном браузере оборвался.
+  const isMobile = (() => {
+    const ua = navigator.userAgent || "";
+    const touch = navigator.maxTouchPoints && navigator.maxTouchPoints > 0;
+    return /Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile/i.test(ua) || (touch && window.innerWidth <= 820);
+  })();
+
+  function fallbackCopy(text, button, onSuccess) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      if (document.execCommand("copy")) {
+        onSuccess();
+      } else {
+        throw new Error("copy failed");
+      }
+    } catch {
+      button.textContent = "Ошибка";
+      setTimeout(() => { button.textContent = "Копировать"; }, 1200);
+    } finally {
+      ta.remove();
+    }
+  }
+
+  function copySnippet(snippet, button) {
+    const done = () => {
+      button.textContent = "Скопировано";
+      setTimeout(() => { button.textContent = "Копировать"; }, 1200);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(snippet).then(done).catch(() => {
+        fallbackCopy(snippet, button, done);
+      });
+    } else {
+      fallbackCopy(snippet, button, done);
+    }
+  }
+
+  function guessFileName(lang) {
+    const trimmed = (lang || "").trim();
+    if (/^file:/i.test(trimmed)) {
+      const name = trimmed.slice(5).replace(/[\/:*?"<>|]/g, "_");
+      if (name) return name;
+    }
+    const extensions = {
+      python: "py",
+      py: "py",
+      javascript: "js",
+      js: "js",
+      html: "html",
+      css: "css",
+      json: "json",
+      csv: "csv",
+      powershell: "ps1",
+      ps1: "ps1",
+      java: "java",
+      md: "md",
+      markdown: "md",
+      txt: "txt",
+      text: "txt"
+    };
+    return "vexemrey-file." + (extensions[trimmed.toLowerCase()] || "txt");
+  }
+
+  function downloadSnippet(lang, snippet) {
+    const blob = new Blob([snippet], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = guessFileName(lang);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  // Расширение для подписи карточки файла: берём его из имени (после последней
+  // точки), иначе считаем файл текстовым (для file: без точки в имени)
+  function fileCardExtension(lang) {
+    const name = guessFileName(lang);
+    const dot = name.lastIndexOf(".");
+    if (dot > 0 && dot < name.length - 1) return name.slice(dot + 1).toLowerCase();
+    return "txt";
+  }
+
+  function formatFileSize(text) {
+    const bytes = new Blob([text]).size;
+    if (bytes < 1024) return bytes + " б";
+    return (bytes / 1024).toFixed(1) + " кб";
+  }
+
+  function appendStyledSpan(target, text) {
+    const re = /\*\*([^*]+)\*\*|\*([^*]+)\*/g;
+    let last = 0;
+    let match;
+    while ((match = re.exec(text)) !== null) {
+      if (match.index > last) {
+        target.appendChild(document.createTextNode(text.slice(last, match.index)));
+      }
+      if (match[1] !== undefined) {
+        const strong = document.createElement("strong");
+        strong.textContent = match[1];
+        target.appendChild(strong);
+      } else if (match[2] !== undefined) {
+        const em = document.createElement("em");
+        em.textContent = match[2];
+        target.appendChild(em);
+      }
+      last = re.lastIndex;
+    }
+    if (last < text.length) {
+      target.appendChild(document.createTextNode(text.slice(last)));
+    }
+  }
+
+  function appendInlineCode(target, text) {
+    const lines = text.split("\n");
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i];
+
+      const headingMatch = /^(#{1,3})\s+(.*)$/.exec(line);
+      if (headingMatch) {
+        const level = headingMatch[1].length;
+        const content = headingMatch[2];
+        const strong = document.createElement("strong");
+        strong.style.fontSize = level <= 2 ? "16px" : "15px";
+        strong.style.fontWeight = "700";
+        strong.style.display = "block";
+        appendInlineCodeToElement(strong, content);
+        target.appendChild(strong);
+        if (i < lines.length - 1) {
+          target.appendChild(document.createTextNode("\n"));
+        }
+        continue;
+      }
+
+      const listMatch = /^(\s*)[-*]\s+(.*)$/.exec(line);
+      if (listMatch) {
+        target.appendChild(document.createTextNode(listMatch[1] + "• "));
+        appendInlineCodeToElement(target, listMatch[2]);
+        if (i < lines.length - 1) {
+          target.appendChild(document.createTextNode("\n"));
+        }
+        continue;
+      }
+
+      appendInlineCodeToElement(target, line);
+      if (i < lines.length - 1) {
+        target.appendChild(document.createTextNode("\n"));
+      }
+    }
+  }
+
+  function appendInlineCodeToElement(target, text) {
+    const tick = String.fromCharCode(96);
+    const re = new RegExp(tick + "([^" + tick + "\\n]+)" + tick, "g");
+    let last = 0;
+    let match;
+    while ((match = re.exec(text)) !== null) {
+      if (match.index > last) {
+        appendStyledSpan(target, text.slice(last, match.index));
+      }
+      const code = document.createElement("code");
+      code.className = "inline-code";
+      code.textContent = match[1];
+      target.appendChild(code);
+      last = re.lastIndex;
+    }
+    if (last < text.length) {
+      appendStyledSpan(target, text.slice(last));
+    }
+  }
+
+  function buildCodeFrame(lang, snippet) {
+    const trimmedLang = (lang || "").trim();
+    // Файлы с префиксом file: рисуем компактной карточкой вместо окна с кодом
+    if (/^file:/i.test(trimmedLang)) return buildFileCard(lang, snippet);
+
+    const frame = document.createElement("div");
+    frame.className = "code-frame";
+
+    const bar = document.createElement("div");
+    bar.className = "code-bar";
+
+    const langLabel = document.createElement("span");
+    // Для файла вида file:report.csv показываем само имя без префикса
+    langLabel.textContent = /^file:/i.test(trimmedLang) ? guessFileName(trimmedLang) : (lang || "code");
+
+    const pre = document.createElement("pre");
+    const code = document.createElement("code");
+    code.textContent = snippet;
+    pre.appendChild(code);
+
+    const copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "code-copy-btn";
+    copyBtn.textContent = "Копировать";
+    // Читаем текст из элемента: пока код-блок ещё стримится, копируется актуальное
+    // содержимое, а не снапшот на момент создания
+    copyBtn.addEventListener("click", () => copySnippet(code.textContent, copyBtn));
+
+    const downloadBtn = document.createElement("button");
+    downloadBtn.type = "button";
+    downloadBtn.className = "code-copy-btn";
+    downloadBtn.textContent = "Скачать";
+    // Читаем актуальный текст из элемента: для стримящегося кода скачивается
+    // содержимое на момент нажатия
+    downloadBtn.addEventListener("click", () => downloadSnippet(lang, code.textContent));
+
+    const actions = document.createElement("div");
+    actions.style.display = "inline-flex";
+    actions.style.gap = "6px";
+    actions.append(copyBtn, downloadBtn);
+
+    bar.append(langLabel, actions);
+
+    frame.append(bar, pre);
+    return frame;
+  }
+
+  // Если поток оборвался посреди открывающего тега (<thi...), не показываем обрывок
+  // Компактная карточка файла для блоков вида ```file:report.csv:
+  // иконка документа, имя, подпись «расширение · размер» и кнопка скачивания.
+  // Актуальный текст хранится в скрытом <code>: инкрементальный рендер пишет
+  // прямо в него (contentState.openCode), поэтому размер и скачиваемое
+  // содержимое обновляются на лету
+  function buildFileCard(lang, snippet) {
+    const trimmedLang = (lang || "").trim();
+    const name = guessFileName(trimmedLang);
+    const ext = fileCardExtension(trimmedLang);
+
+    const card = document.createElement("div");
+    card.className = "file-card";
+    card.dataset.fileExt = ext;
+
+    const icon = document.createElement("span");
+    icon.className = "file-card-icon";
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("width", "20");
+    svg.setAttribute("height", "20");
+    svg.setAttribute("aria-hidden", "true");
+    const docBody = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    docBody.setAttribute("d", "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z");
+    docBody.setAttribute("fill", "none");
+    docBody.setAttribute("stroke", "currentColor");
+    docBody.setAttribute("stroke-width", "1.7");
+    docBody.setAttribute("stroke-linejoin", "round");
+    const docFold = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    docFold.setAttribute("d", "M14 3v5h5");
+    docFold.setAttribute("fill", "none");
+    docFold.setAttribute("stroke", "currentColor");
+    docFold.setAttribute("stroke-width", "1.7");
+    docFold.setAttribute("stroke-linejoin", "round");
+    svg.append(docBody, docFold);
+    icon.appendChild(svg);
+
+    const meta = document.createElement("span");
+    meta.className = "file-card-meta";
+
+    const nameEl = document.createElement("div");
+    nameEl.className = "file-card-name";
+    nameEl.textContent = name;
+
+    const sub = document.createElement("div");
+    sub.className = "file-card-sub";
+    sub.textContent = ext + " · " + formatFileSize(snippet);
+
+    meta.append(nameEl, sub);
+
+    const dl = document.createElement("button");
+    dl.type = "button";
+    dl.className = "file-card-dl";
+    dl.setAttribute("aria-label", "Скачать файл");
+    const dsvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    dsvg.setAttribute("viewBox", "0 0 24 24");
+    dsvg.setAttribute("width", "17");
+    dsvg.setAttribute("height", "17");
+    dsvg.setAttribute("aria-hidden", "true");
+    const dlShaft = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    dlShaft.setAttribute("d", "M12 4v11");
+    const dlHead = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    dlHead.setAttribute("d", "M8 11l4 4 4-4");
+    const dlBase = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    dlBase.setAttribute("d", "M5 20h14");
+    for (const dpath of [dlShaft, dlHead, dlBase]) {
+      dpath.setAttribute("fill", "none");
+      dpath.setAttribute("stroke", "currentColor");
+      dpath.setAttribute("stroke-width", "2");
+      dpath.setAttribute("stroke-linecap", "round");
+      dpath.setAttribute("stroke-linejoin", "round");
+      dsvg.appendChild(dpath);
+    }
+    dl.appendChild(dsvg);
+
+    const pre = document.createElement("pre");
+    pre.style.display = "none";
+    const code = document.createElement("code");
+    code.style.display = "none";
+    code.textContent = snippet;
+    pre.appendChild(code);
+
+    const doDownload = () => downloadSnippet(lang, code.textContent);
+    dl.addEventListener("click", (event) => {
+      // Кнопка внутри карточки: гасим всплытие, чтобы скачивание не задвоилось
+      event.stopPropagation();
+      doDownload();
+    });
+    card.addEventListener("click", doDownload);
+
+    card.append(icon, meta, dl, pre);
+    return card;
+  }
+
+  function holdPartialTag(raw, tag) {
+    const max = Math.min(tag.length - 1, raw.length);
+    for (let n = max; n >= 1; n -= 1) {
+      if (tag.startsWith(raw.slice(raw.length - n))) {
+        return raw.slice(raw.length - n);
+      }
+    }
+    return "";
+  }
+
+  function splitThink(raw, streaming) {
+    const lower = raw.toLowerCase();
+    const openIdx = lower.indexOf(THINK_OPEN);
+    if (openIdx === -1) {
+      const hold = streaming ? holdPartialTag(raw, THINK_OPEN) : "";
+      return {
+        full: raw.slice(0, raw.length - hold.length),
+        think: "",
+        closed: false
+      };
+    }
+    const closeIdx = lower.indexOf(THINK_CLOSE, openIdx + THINK_OPEN.length);
+    if (closeIdx === -1) {
+      return {
+        full: raw.slice(0, openIdx),
+        think: raw.slice(openIdx + THINK_OPEN.length),
+        closed: false
+      };
+    }
+    return {
+      full: raw.slice(0, openIdx) + raw.slice(closeIdx + THINK_CLOSE.length),
+      think: raw.slice(openIdx + THINK_OPEN.length, closeIdx),
+      closed: true
+    };
+  }
+
+  function formatElapsed(ms) {
+    if (typeof ms !== "number" || !isFinite(ms) || ms < 0) return "—";
+    const totalSeconds = ms / 1000;
+    if (totalSeconds < 60) {
+      return totalSeconds.toFixed(1).replace(".", ",") + " с";
+    }
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = Math.round(totalSeconds - minutes * 60);
+    return minutes + " мин " + seconds + " с";
+  }
+
+  // Каркас сообщения создаётся один раз: think-box, обёртка контента, token-info.
+  // При стриме DOM не пересоздаётся — обновляются только текст и классы.
+  function ensureBotSkeleton(container) {
+    if (container === currentPending && currentThinkBox && currentThinkBox.parentNode === container) {
+      return;
+    }
+    container.textContent = "";
+
+    currentThinkBox = document.createElement("div");
+    currentThinkBox.className = "think-box is-thinking" + (thinkOpenState ? " is-open" : "");
+
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "think-toggle";
+
+    currentThinkLabel = document.createElement("span");
+    currentThinkLabel.className = "think-label";
+    currentThinkLabel.textContent = "Думаю...";
+
+    toggle.appendChild(currentThinkLabel);
+    const toggleThinkState = () => {
+      thinkOpenState = !thinkOpenState;
+      currentThinkBox.classList.toggle("is-open", thinkOpenState);
+      if (!currentThinkBox.classList.contains("is-thinking")) {
+        currentThinkLabel.textContent = thinkOpenState ? "Скрыть ход мыслей" : "Показать ход мыслей";
+      }
+    };
+
+    // Реагируем сразу на нажатие мыши: если во время стрима блок успеет сдвинуться,
+    // click на mouseup не сработает, а состояние уже переключится.
+    // Флаг сбрасывается самим click, а не таймером: под нагрузкой таймер успевает
+    // сработать между mousedown и click, и клик переключил бы состояние второй раз —
+    // из-за этого один клик «не работал».
+    let pendingMouseClick = false;
+    toggle.addEventListener("mousedown", () => {
+      pendingMouseClick = true;
+      toggleThinkState();
+    });
+    toggle.addEventListener("click", (event) => {
+      if (pendingMouseClick && event.detail > 0) {
+        pendingMouseClick = false;
+        return;
+      }
+      toggleThinkState();
+    });
+
+    currentThinkBody = document.createElement("div");
+    currentThinkBody.className = "think-body";
+    currentThinkBody.textContent = "Формирую ход рассуждений...";
+
+    currentThinkBox.append(toggle, currentThinkBody);
+    container.appendChild(currentThinkBox);
+
+    currentContentEl = document.createElement("div");
+    container.appendChild(currentContentEl);
+
+    const tokenInfo = document.createElement("div");
+    tokenInfo.className = "token-info";
+
+    const help = document.createElement("span");
+    help.className = "token-help";
+    help.tabIndex = 0;
+    help.dataset.tip = "Токены — это единицы текста, которыми измеряется работа нейросети.";
+    help.textContent = "?";
+
+    currentTokenLabel = document.createElement("span");
+    currentTokenLabel.textContent = "Токенов потрачено:  —";
+
+    currentTimelabel = document.createElement("span");
+    currentTimelabel.textContent = "Время работы: 0,0 с";
+
+    tokenInfo.append(help, currentTokenLabel, currentTimelabel);
+    container.appendChild(tokenInfo);
+
+    lastVisibleRendered = null;
+    lastDoneRendered = null;
+    lastTokensRendered = null;
+    contentState = null;
+  }
+
+  function renderContentParts(target, text, isDone) {
+    target.textContent = "";
+
+    const tick = String.fromCharCode(96);
+    const fence = tick.repeat(3);
+    const re = new RegExp(fence + "([a-zA-Z0-9_+.:-]*)[ \\t]*\\r?\\n([\\s\\S]*?)(?:" + fence + "|$)", "g");
+    let last = 0;
+    let match;
+    let appended = false;
+
+    while ((match = re.exec(text)) !== null) {
+      const before = text.slice(last, match.index);
+      if (before.trim()) {
+        const part = document.createElement("div");
+        part.className = "msg-text";
+        appendInlineCode(part, before.replace(/^\n+|\n+$/g, ""));
+        target.appendChild(part);
+        appended = true;
+      }
+
+      const lang = (match[1] || "code").trim() || "code";
+      const snippet = match[2].replace(/\r?\n$/, "");
+      target.appendChild(buildCodeFrame(lang, snippet));
+      appended = true;
+
+      last = re.lastIndex;
+    }
+
+    const tail = text.slice(last);
+    if (tail.trim()) {
+      const part = document.createElement("div");
+      part.className = "msg-text";
+      appendInlineCode(part, tail.replace(/^\n+|\n+$/g, ""));
+      target.appendChild(part);
+      appended = true;
+    }
+
+    if (!appended && isDone) {
+      const part = document.createElement("div");
+      part.className = "msg-text";
+      appendInlineCode(part, (text || "Не удалось получить ответ.").replace(/^\n+|\n+$/g, ""));
+      target.appendChild(part);
+    }
+  }
+
+  function parseSegments(text) {
+    const tick = String.fromCharCode(96);
+    const fence = tick.repeat(3);
+    const re = new RegExp(fence + "([a-zA-Z0-9_+.:-]*)[ \\t]*\\r?\\n([\\s\\S]*?)(?:" + fence + "|$)", "g");
+    const segs = [];
+    let last = 0;
+    let match;
+    while ((match = re.exec(text)) !== null) {
+      const before = text.slice(last, match.index);
+      if (before.trim()) segs.push({ type: "text", text: before });
+      segs.push({
+        type: "fence",
+        lang: (match[1] || "code").trim() || "code",
+        text: match[2].replace(/\r?\n$/, ""),
+        closed: match[0].endsWith(fence)
+      });
+      last = re.lastIndex;
+    }
+    segs.push({ type: "text", text: text.slice(last) });
+    return segs;
+  }
+
+  // Возвращает дельты изменившихся сегментов или null, если нужна полная пересборка.
+  // Сегмент считается растущим только префиксно (дописывание); закрытие код-блока —
+  // структурное изменение, требующее пересборки
+  function segmentsDiffForAppend(prevSegs, segs) {
+    if (!prevSegs || segs.length !== prevSegs.length) return null;
+    const deltas = [];
+    for (let i = 0; i < segs.length; i += 1) {
+      const a = prevSegs[i];
+      const b = segs[i];
+      if (a.type !== b.type || a.lang !== b.lang) return null;
+      // Закрытие код-блока — структурное изменение даже при том же тексте
+      if (a.type === "fence" && a.closed !== b.closed) return null;
+      if (a.text === b.text) continue;
+      if (!b.text.startsWith(a.text)) return null;
+      if (a.type === "fence" && (a.closed || b.closed)) return null;
+      deltas.push({ index: i, delta: b.text.slice(a.text.length) });
+    }
+    return deltas;
+  }
+
+  // Дописываем безопасный хвост простым текстом, не пересобирая узел:
+  // без обратных кавычек и звёздочек (иначе сломается inline-код/жирный),
+  // не в начале строки с признаком заголовка/списка, не продолжение заголовка
+  function canFastAppend(part, atLineStart, delta) {
+    if (/[`*]/.test(delta)) return false;
+    const lines = delta.split("\n");
+    for (let i = 0; i < lines.length; i += 1) {
+      const isRealLineStart = (i === 0 && atLineStart) || i > 0;
+      if (isRealLineStart && /^(#{1,3}[ \t]|\s*[-*][ \t])/.test(lines[i])) return false;
+    }
+    if (!atLineStart) {
+      const lastEl = part.lastElementChild;
+      if (lastEl && lastEl.tagName === "STRONG") return false;
+    }
+    return true;
+  }
+
+  function appendTextSegmentDelta(target, delta) {
+    const part = target.lastElementChild;
+    const prevSeg = contentState.segs[contentState.segs.length - 1];
+    const atLineStart = prevSeg.text === "" || prevSeg.text.endsWith("\n");
+
+    if (part && part.className === "msg-text" && canFastAppend(part, atLineStart, delta)) {
+      const tail = part.lastChild;
+      // Рендер обрезает концевые переносы строки сегмента — если исходный текст
+      // закончился переводом строки, при доклейке восстанавливаем разрыв
+      const renderedEndsNl = tail && tail.nodeType === 3 && tail.data.endsWith("\n");
+      const text = atLineStart && !renderedEndsNl ? "\n" + delta : delta;
+      if (tail && tail.nodeType === 3) {
+        tail.data += text;
+      } else {
+        part.appendChild(document.createTextNode(text));
+      }
+      return;
+    }
+
+    if (part && part.className === "msg-text") {
+      // Пересобираем только последний абзац целиком — дёшево и всегда корректно
+      const segText = prevSeg.text + delta;
+      part.textContent = "";
+      appendInlineCode(part, segText.replace(/^\n+|\n+$/g, ""));
+      return;
+    }
+
+    if (delta.trim()) {
+      const created = document.createElement("div");
+      created.className = "msg-text";
+      appendInlineCode(created, delta.replace(/^\n+|\n+$/g, ""));
+      target.appendChild(created);
+    }
+  }
+
+  function renderContentIncremental(target, visible, done, forceFull) {
+    const segs = parseSegments(visible);
+
+    if (forceFull || !contentState) {
+      // Первичный рендер или откат к заглушке — полная пересборка.
+      // Сохраняем позицию прокрутки пузыря: очистка схлопывает высоту и браузер
+      // зажимает scrollTop
+      const scroller = target.parentElement;
+      const wasFollowing = scroller ? isNearBottom(scroller, 40) : false;
+      const prevTop = scroller ? scroller.scrollTop : 0;
+      target.textContent = "";
+      renderContentParts(target, visible, done && !visible.trim());
+      // Ищем последний код-сегмент: после открытого фенса хвостовой
+      // текстовый сегмент всегда пуст, поэтому lastSeg здесь не подходит
+      let openSeg = null;
+      for (let si = segs.length - 1; si >= 0; si -= 1) {
+        if (segs[si].type === "fence") { openSeg = segs[si]; break; }
+      }
+      const frame = openSeg && !openSeg.closed ? target.lastElementChild : null;
+      contentState = {
+        segs: segs,
+        openCode: openSeg && !openSeg.closed && frame
+          ? frame.querySelector("pre code")
+          : null
+      };
+      if (scroller) {
+        scroller.scrollTop = wasFollowing
+          ? scroller.scrollHeight
+          : Math.min(prevTop, Math.max(0, scroller.scrollHeight - scroller.clientHeight));
+      }
+      return;
+    }
+
+    const deltas = segmentsDiffForAppend(contentState.segs, segs);
+    if (!deltas) {
+      // Структура изменилась (границы/закрытие код-блоков) — полная пересборка, редко
+      return renderContentIncremental(target, visible, done, true);
+    }
+
+    if (deltas.length) {
+      for (let i = 0; i < deltas.length; i += 1) {
+        const seg = segs[deltas[i].index];
+        if (seg.type === "fence") {
+          // Открытый код-блок растёт — дописываем только в его <code>
+          if (contentState.openCode) {
+            contentState.openCode.textContent += deltas[i].delta;
+            // В карточке файла размер на подписи должен расти вместе с текстом
+            const fileCard = contentState.openCode.closest(".file-card");
+            if (fileCard) {
+              const fileSub = fileCard.querySelector(".file-card-sub");
+              if (fileSub) {
+                fileSub.textContent = (fileCard.dataset.fileExt || "txt") + " · " + formatFileSize(contentState.openCode.textContent);
+              }
+            }
+          }
+        } else {
+          appendTextSegmentDelta(target, deltas[i].delta);
+        }
+      }
+    }
+    contentState.segs = segs;
+  }
+
+  function renderBotReply(container, rawContent, reasoningText, tokens, done) {
+    ensureBotSkeleton(container);
+
+    const parts = splitThink(rawContent, !done);
+    const thinkText = (reasoningText + parts.think).trim();
+    const visible = parts.full;
+    const thinking = !done && visible.trim() === "";
+
+    if (thinking) {
+      currentThinkBox.classList.add("is-thinking");
+    } else {
+      currentThinkBox.classList.remove("is-thinking");
+    }
+    const nextLabel = thinking
+      ? "Думаю..."
+      : (thinkOpenState ? "Скрыть ход мыслей" : "Показать ход мыслей");
+    if (currentThinkLabel.textContent !== nextLabel) {
+      currentThinkLabel.textContent = nextLabel;
+    }
+
+    const bodyText = thinkText
+      || (thinking ? "Формирую ход рассуждений..." : "Ход рассуждений не передан моделью");
+    if (currentThinkBody.textContent !== bodyText) {
+      // Не отрываем пользователя от чтения: докручиваем тело мыслей,
+      // только пока он и так у его нижнего края
+      const bodyFollowing = isNearBottom(currentThinkBody, 24);
+      currentThinkBody.textContent = bodyText;
+      if (thinkOpenState && bodyFollowing) {
+        currentThinkBody.scrollTop = currentThinkBody.scrollHeight;
+      }
+    }
+
+    if (done && currentElapsedMs === null && currentStartedAt) {
+      currentElapsedMs = Date.now() - currentStartedAt;
+    }
+    const elapsedMs = currentElapsedMs !== null
+      ? currentElapsedMs
+      : (currentStartedAt ? Date.now() - currentStartedAt : null);
+    const timeText = "Время работы: " + formatElapsed(elapsedMs);
+    if (currentTimelabel && currentTimelabel.textContent !== timeText) {
+      currentTimelabel.textContent = timeText;
+    }
+
+    if (visible !== lastVisibleRendered || done !== lastDoneRendered) {
+      lastVisibleRendered = visible;
+      lastDoneRendered = done;
+      renderContentIncremental(currentContentEl, visible, done, !contentState || (done && !visible.trim()));
+    }
+
+    // Показ сгенерированного изображения, если модель вернула поле image
+    if (currentImage) {
+      let imageWrap = currentContentEl.querySelector(".image-wrap");
+      if (!imageWrap) {
+        imageWrap = document.createElement("div");
+        imageWrap.className = "image-wrap";
+        imageWrap.style.marginTop = "8px";
+
+        const img = document.createElement("img");
+        img.setAttribute("src", currentImage);
+        img.setAttribute("alt", "Сгенерированное изображение");
+        img.style.maxWidth = "100%";
+        img.style.borderRadius = "14px";
+        img.style.display = "block";
+
+        const photoDl = document.createElement("button");
+        photoDl.type = "button";
+        photoDl.className = "code-copy-btn";
+        photoDl.textContent = "Скачать фото";
+        photoDl.style.marginTop = "6px";
+        photoDl.addEventListener("click", () => {
+          const link = document.createElement("a");
+          link.href = currentImage;
+          link.download = "vexemrey-image.png";
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+        });
+
+        imageWrap.appendChild(img);
+        imageWrap.appendChild(photoDl);
+        currentContentEl.appendChild(imageWrap);
+      } else {
+        // Изображение могло обновиться — подтягиваем src без пересоздания
+        const img = imageWrap.querySelector("img");
+        if (img && img.getAttribute("src") !== currentImage) img.setAttribute("src", currentImage);
+      }
+    }
+
+    if (typeof tokens === "number" && isFinite(tokens) && tokens !== lastTokensRendered) {
+      lastTokensRendered = tokens;
+      currentTokenLabel.textContent = "Токенов потрачено:  " + tokens;
+    }
+  }
+
+  // Автопрокрутка только когда пользователь и так внизу: если он поднялся выше
+  // (читает мысли или ответ), не дёргаем экран — иначе клики по toggle срываются.
+  function isNearBottom(el, threshold) {
+    return el.scrollHeight - el.scrollTop - el.clientHeight < threshold;
+  }
+
+  // Редкие чанки не должны заставлять перерисовку чаще, чем раз в 50 мс
+  let renderQueued = false;
+  function scheduleRerender() {
+    if (renderQueued) return;
+    renderQueued = true;
+    setTimeout(() => {
+      renderQueued = false;
+      rerenderBot();
+    }, 50);
+  }
+
+  function rerenderBot() {
+    if (!currentPending) return;
+    const stageFollow = isNearBottom(stage, 64);
+    const bubbleFollow = isNearBottom(currentPending, 40);
+    renderBotReply(currentPending, currentRaw, currentReasoning, currentTokens, currentDone);
+    if (bubbleFollow) {
+      currentPending.scrollTop = currentPending.scrollHeight;
+    }
+    if (stageFollow) {
+      stage.scrollTop = stage.scrollHeight;
+    }
+  }
+
+  // Извлекает поле image (data:image/...) из ответа модели — и на верхнем уровне,
+  // и в choices[0].delta / choices[0].message, как это делают токены и текст
+  function extractImage(data) {
+    if (!data || typeof data !== "object") return null;
+    if (typeof data.image === "string" && data.image.startsWith("data:image/")) return data.image;
+    const choice = data.choices && data.choices[0];
+    const carrier = choice && (choice.delta || choice.message);
+    if (carrier && typeof carrier.image === "string" && carrier.image.startsWith("data:image/")) return carrier.image;
+    return null;
+  }
+
+  function extractTokens(data) {
+    if (!data || typeof data !== "object") return null;
+
+    const candidates = [
+      data.tokens,
+      data.token_count,
+      data.tokens_used,
+      data.tokensSpent,
+      data.usage_tokens,
+      data.total_tokens,
+      data.usage && data.usage.total_tokens,
+      data.usage && data.usage.total,
+      data.usage && data.usage.tokens,
+      data.tokenUsage && data.tokenUsage.totalTokens,
+      data.token_usage && data.token_usage.total_tokens
+    ];
+
+    for (const v of candidates) {
+      if (typeof v === "number" && isFinite(v)) return v;
+      if (typeof v === "string" && v.trim() !== "" && isFinite(Number(v))) {
+        return Number(v);
+      }
+    }
+    return null;
+  }
+
+  function pickReasoning(chunk) {
+    if (!chunk || typeof chunk !== "object") return "";
+    const choice = chunk.choices && chunk.choices[0];
+    const candidates = [
+      chunk.reasoning,
+      chunk.reasoning_content,
+      choice && choice.delta && choice.delta.reasoning_content,
+      choice && choice.message && choice.message.reasoning_content
+    ];
+    for (const v of candidates) {
+      if (typeof v === "string" && v.length > 0) return v;
+    }
+    return "";
+  }
+
+  function enterChatMode() {
+    app.classList.add("chatting");
+    if (hero.parentNode) hero.remove();
+  }
+
+  function addBubble(text, kind) {
+    enterChatMode();
+    const el = document.createElement("div");
+    el.className = "msg " + kind;
+    if (kind === "user") {
+      el.textContent = text;
+    }
+    stage.appendChild(el);
+    stage.scrollTop = stage.scrollHeight;
+    return el;
+  }
+
+  function addTyping() {
+    enterChatMode();
+    const el = document.createElement("div");
+    el.className = "msg bot";
+    stage.appendChild(el);
+    stage.scrollTop = stage.scrollHeight;
+    return el;
+  }
+
+  async function ask(customText) {
+    const message = (customText ?? inp.value).trim();
+    if (!message || btn.disabled) return;
+
+    if (!customText) inp.value = "";
+    btn.disabled = true;
+
+    const myRequest = ++requestId;
+
+    addBubble(message, "user");
+    const pending = addTyping();
+
+    let outgoingMessage = message;
+    // Выбранный формат файла: инструкцию дописываем только в запрос к серверу,
+    // а в пузыре пользователя остаётся исходное сообщение без приписки
+    const formatExt = formatSelect.value;
+    if (formatExt === "__img__") {
+      // Режим генерации фото: отправляем модельной команде /img с исходным текстом
+      outgoingMessage = "/img " + message;
+    } else if (formatExt) {
+      outgoingMessage += "\n\nВерни результат целиком одним готовым файлом в блоке кода с заголовком file:result" + formatExt + " (латиницей без пробелов).";
+    }
+
+    // Сброс состояния текущего ответа, включая блок мыслей;
+    // мгновенный рендер заглушки «Думаю...» через rerenderBot()
+    currentRaw = "";
+    currentReasoning = "";
+    currentTokens = null;
+    currentDone = false;
+    currentImage = "";
+    currentPending = pending;
+    thinkOpenState = true;
+    currentStartedAt = Date.now();
+    currentElapsedMs = null;
+    rerenderBot();
+
+    // Живой таймер времени работы над задачей
+    const timeTimer = setInterval(() => {
+      if (currentDone || !currentPending) {
+        clearInterval(timeTimer);
+        return;
+      }
+      if (currentTimelabel && currentStartedAt) {
+        currentTimelabel.textContent = "Время работы: " + formatElapsed(Date.now() - currentStartedAt);
+      }
+    }, 100);
+
+    let sawDone = false;
+
+    function handleLine(rawLine) {
+      const line = rawLine.replace(/^data:\s*/, "").trim();
+      if (!line) return;
+      if (line === "[DONE]") {
+        sawDone = true;
+        return;
+      }
+      let chunk;
+      try {
+        chunk = JSON.parse(line);
+      } catch {
+        return;
+      }
+
+      const t = extractTokens(chunk);
+      if (typeof t === "number" && isFinite(t)) currentTokens = t;
+
+      const imageChunk = extractImage(chunk);
+      if (imageChunk) {
+        currentImage = imageChunk;
+      }
+
+      const reasoningPiece = pickReasoning(chunk);
+      if (reasoningPiece) currentReasoning += reasoningPiece;
+
+      const piece =
+        (chunk.choices && chunk.choices[0] && chunk.choices[0].delta && chunk.choices[0].delta.content) ||
+        (chunk.choices && chunk.choices[0] && chunk.choices[0].message && chunk.choices[0].message.content) ||
+        chunk.delta ||
+        (typeof chunk.reply === "string" ? chunk.reply : "");
+
+      if (piece) {
+        currentRaw += piece;
+      }
+
+      if (reasoningPiece || piece) {
+        scheduleRerender();
+      }
+    }
+
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        body: JSON.stringify({ message: outgoingMessage, stream: !isMobile })
+      });
+
+      if (myRequest !== requestId) return;
+
+      if (!res.ok) {
+        pending.textContent = "Ошибка HTTP " + res.status + ".";
+        return;
+      }
+
+      if (res.body && res.body.getReader && !isMobile) {
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+        let buffer = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (myRequest !== requestId) return;
+          if (value) {
+            buffer += decoder.decode(value, { stream: !done });
+            const lines = buffer.split(/\r?\n/);
+            buffer = lines.pop() || "";
+            for (const rawLine of lines) handleLine(rawLine);
+          }
+          if (done) break;
+        }
+
+        buffer += decoder.decode();
+        if (buffer.trim()) {
+          for (const rawLine of buffer.split(/\r?\n/)) handleLine(rawLine);
+        }
+      } else {
+        const raw = await res.text();
+        if (myRequest !== requestId) return;
+        const trimmedRaw = raw.trim();
+        if (trimmedRaw.startsWith("{")) {
+          try {
+            const data = JSON.parse(trimmedRaw);
+            const t = extractTokens(data);
+            if (typeof t === "number" && isFinite(t)) currentTokens = t;
+            if (data && typeof data.reply === "string") {
+              currentRaw = data.reply;
+            }
+            const imageData = extractImage(data);
+            if (imageData) {
+              currentImage = imageData;
+            }
+            const r = pickReasoning(data);
+            if (r) currentReasoning += r;
+          } catch {
+            for (const rawLine of trimmedRaw.split(/\r?\n/)) handleLine(rawLine);
+          }
+        } else {
+          for (const rawLine of trimmedRaw.split(/\r?\n/)) handleLine(rawLine);
+        }
+      }
+
+      if (myRequest !== requestId) return;
+
+      const trimmed = splitThink(currentRaw, false).full.trim();
+      const endsSmoothly = /[.!?)\]}»"”'`]/u.test(trimmed);
+      const looksCut = !trimmed || (!sawDone && !endsSmoothly);
+
+      if (myRequest === requestId && looksCut) {
+        try {
+          const fallbackRes = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=UTF-8" },
+            body: JSON.stringify({ message: outgoingMessage, stream: false })
+          });
+          if (myRequest !== requestId) return;
+          if (fallbackRes && fallbackRes.ok) {
+            const data = await fallbackRes.json();
+            if (myRequest !== requestId) return;
+            if (data && typeof data.reply === "string" && data.reply.trim().length > trimmed.length) {
+              currentRaw = data.reply;
+              const fallbackTokens = extractTokens(data);
+              if (typeof fallbackTokens === "number" && isFinite(fallbackTokens)) {
+                currentTokens = fallbackTokens;
+              }
+              const fallbackReasoning = pickReasoning(data);
+              if (fallbackReasoning) currentReasoning += fallbackReasoning;
+              const fallbackImage = extractImage(data);
+              if (fallbackImage) {
+                currentImage = fallbackImage;
+              }
+            }
+          }
+        } catch {
+          // ignore fallback network errors
+        }
+      }
+
+      if (myRequest !== requestId) return;
+
+      if (!currentRaw.trim() && !currentReasoning.trim()) {
+        currentRaw = "Не удалось получить ответ.";
+      }
+      currentDone = true;
+      rerenderBot();
+    } catch (err) {
+      if (myRequest !== requestId) return;
+      currentDone = true;
+      const rawErr = err && err.message ? err.message : "ошибка сети";
+      const netErr = /failed to fetch|networkerror|load failed|abort|timeout|tls|ssl|certificate/i.test(rawErr);
+      pending.textContent = "Нет связи с сервером: " + (netErr
+        ? "не удалось соединиться с ai.microreyru.cloud-ip.cc (проверьте интернет; страница и API должны быть открыты по одному протоколу и доступному адресу)"
+        : rawErr);
+    } finally {
+      if (myRequest === requestId) {
+        btn.disabled = false;
+        inp.focus();
+      }
+    }
+  }
+
+  clearBtn.addEventListener("click", () => {
+    requestId += 1;
+    stage.textContent = "";
+    stage.appendChild(hero);
+    app.classList.remove("chatting");
+    currentPending = null;
+    currentThinkBox = null;
+    currentThinkLabel = null;
+    currentThinkBody = null;
+    currentContentEl = null;
+    currentTokenLabel = null;
+    lastVisibleRendered = null;
+    lastDoneRendered = null;
+    lastTokensRendered = null;
+    currentRaw = "";
+    currentReasoning = "";
+    currentTokens = null;
+    currentDone = false;
+    currentImage = "";
+    thinkOpenState = false;
+    currentStartedAt = null;
+    currentElapsedMs = null;
+    currentTimelabel = null;
+    contentState = null;
+    btn.disabled = false;
+    inp.value = "";
+    inp.focus();
+  });
+
+  btn.addEventListener("click", () => ask());
+
+  inp.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      ask();
+    }
+  });
+
+  document.querySelectorAll(".chip").forEach((c) => {
+    c.addEventListener("click", () => ask(c.dataset.q));
+  });
+})();
+</script>
+</body>
+</html>
+ 
